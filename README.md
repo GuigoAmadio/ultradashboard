@@ -1,36 +1,166 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UltraDashboard
 
-## Getting Started
+Dashboard avançado para monitoramento e análise de sistemas empresariais, desenvolvido com Next.js 14 e tecnologias modernas.
 
-First, run the development server:
+## 🚀 Características
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Dashboard do Criador**: Visão completa do sistema com métricas em tempo real
+- **Dashboard do Cliente**: Interface personalizada para cada workspace
+- **Métricas Detalhadas**: Análise de performance, requisições e cache
+- **Gráficos Interativos**: Visualizações com Recharts
+- **Design Moderno**: Interface responsiva com Tailwind CSS e Shadcn/ui
+- **Tempo Real**: Atualizações automáticas de dados
+
+## 🛠️ Tecnologias
+
+- **Next.js 14** - Framework React com App Router
+- **TypeScript** - Tipagem estática
+- **Tailwind CSS** - Estilização utilitária
+- **Shadcn/ui** - Componentes de UI modernos
+- **Recharts** - Gráficos e visualizações
+- **React Query** - Gerenciamento de estado servidor
+- **Zustand** - Gerenciamento de estado cliente
+- **Framer Motion** - Animações suaves
+- **Lucide React** - Ícones consistentes
+
+## 📁 Estrutura do Projeto
+
+```
+src/
+├── app/                    # App Router (Next.js 14)
+│   ├── (dashboard)/       # Grupo de dashboards
+│   │   ├── creator/       # Dashboard do criador
+│   │   └── client/        # Dashboard do cliente
+│   ├── globals.css        # Estilos globais
+│   ├── layout.tsx         # Layout raiz
+│   └── page.tsx           # Landing page
+├── components/
+│   ├── ui/                # Componentes base (Shadcn)
+│   ├── providers.tsx      # Providers do React Query
+│   └── ...
+├── hooks/
+│   ├── use-metrics.ts     # Hook para métricas
+│   └── ...
+├── lib/
+│   ├── api.ts             # Cliente API
+│   ├── utils.ts           # Utilitários
+│   └── ...
+├── types/
+│   ├── metrics.ts         # Tipos das métricas
+│   └── ...
+└── ...
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Como Executar
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Pré-requisitos
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node.js 18+ 
+- npm ou yarn
+- Backend rodando (MoneyMaker Backend)
 
-## Learn More
+### Instalação
 
-To learn more about Next.js, take a look at the following resources:
+1. Clone o repositório:
+```bash
+git clone <repository-url>
+cd ultradashboard
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Instale as dependências:
+```bash
+npm install
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Configure as variáveis de ambiente:
+```bash
+# Crie um arquivo .env.local
+NEXT_PUBLIC_BACKEND_URL=http://localhost:3000
+NODE_ENV=development
+```
 
-## Deploy on Vercel
+4. Execute o projeto:
+```bash
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. Acesse no navegador:
+- Landing Page: http://localhost:3001
+- Dashboard Criador: http://localhost:3001/creator
+- Dashboard Cliente: http://localhost:3001/client
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📊 Funcionalidades
+
+### Dashboard do Criador
+- **Visão Geral**: Métricas principais do sistema
+- **Métricas Detalhadas**: Análise completa com gráficos
+- **Saúde do Sistema**: Status dos componentes
+- **Performance**: Tempo de resposta e uptime
+
+### Dashboard do Cliente
+- **Métricas do Workspace**: Dados específicos do cliente
+- **Atividade Recente**: Últimas ações realizadas
+- **Status do Sistema**: Saúde dos serviços
+- **Ações Rápidas**: Acesso às funcionalidades principais
+
+### Métricas Disponíveis
+- **HTTP Requests**: Total de requisições por método, rota e status
+- **Response Time**: Tempo de resposta médio, P95 e P99
+- **Cache Metrics**: Taxa de hit, misses e performance
+- **System Health**: Uptime, uso de memória e CPU
+- **Business Metrics**: Usuários ativos, agendamentos criados
+
+## 🔧 Configuração
+
+### Backend Integration
+
+O dashboard se conecta com o backend através da API REST:
+
+```typescript
+// Exemplo de uso dos hooks
+import { useDashboardStats, useHttpRequests } from '@/hooks/use-metrics'
+
+function MyComponent() {
+  const { data: stats, isLoading } = useDashboardStats()
+  const { data: requests } = useHttpRequests()
+  
+  // Usar os dados...
+}
+```
+
+### Customização
+
+- **Tema**: Edite `tailwind.config.ts` para personalizar cores
+- **Componentes**: Modifique em `src/components/ui/`
+- **Métricas**: Adicione novos hooks em `src/hooks/`
+- **Tipos**: Defina interfaces em `src/types/`
+
+## 📈 Próximos Passos
+
+- [ ] Implementar autenticação com NextAuth.js
+- [ ] Adicionar sistema de notificações
+- [ ] Implementar exportação de relatórios
+- [ ] Adicionar mais tipos de gráficos
+- [ ] Implementar alertas automáticos
+- [ ] Adicionar modo escuro
+- [ ] Implementar PWA
+
+## 🤝 Contribuição
+
+1. Fork o projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
+
+## 📝 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
+
+## 👨‍💻 Autor
+
+**Guillermo** - Desenvolvedor Full Stack
+
+---
+
+Feito com ❤️ usando Next.js e Tailwind CSS

@@ -1,0 +1,2 @@
+export { DynamicModal } from "./DynamicModal";
+
