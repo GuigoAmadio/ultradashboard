@@ -28,6 +28,7 @@ const serviceConfig: Record<
   products: { label: "Produtos", path: "products", icon: "📦" },
   orders: { label: "Pedidos", path: "orders", icon: "🛍️" },
   workspace: { label: "Workspace", path: "workspace", icon: "🏢" },
+  tasks: { label: "Tarefas", path: "tasks", icon: "✅" },
 
   // Capitalized (compatibilidade com backend)
   Ecommerce: { label: "E-commerce", path: "ecommerce", icon: "🛒" },
@@ -43,6 +44,7 @@ const serviceConfig: Record<
   Products: { label: "Produtos", path: "products", icon: "📦" },
   Orders: { label: "Pedidos", path: "orders", icon: "🛍️" },
   Workspace: { label: "Workspace", path: "workspace", icon: "🏢" },
+  Tasks: { label: "Tarefas", path: "tasks", icon: "✅" },
 };
 
 export function ClientDashboardHeader({

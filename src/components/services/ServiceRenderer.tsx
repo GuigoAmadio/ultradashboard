@@ -46,6 +46,12 @@ const SettingsService = lazy(() =>
     default: m.default,
   }))
 );
+const TasksService = lazy(() =>
+  import("./tasks").then((m) => ({ default: m.TasksServiceMock }))
+);
+const WorkspaceService = lazy(() =>
+  import("./tasks").then((m) => ({ default: m.WorkspaceManagementMock }))
+);
 
 // Mapeamento de componentes (case-insensitive)
 const serviceComponents: Record<string, any> = {
@@ -60,6 +66,8 @@ const serviceComponents: Record<string, any> = {
   reports: ReportsService,
   users: UsersService,
   settings: SettingsService,
+  tasks: TasksService,
+  workspace: WorkspaceService,
 
   // Capitalized (compatibilidade com backend)
   Ecommerce: EcommerceService,
@@ -72,6 +80,8 @@ const serviceComponents: Record<string, any> = {
   Reports: ReportsService,
   Users: UsersService,
   Settings: SettingsService,
+  Tasks: TasksService,
+  Workspace: WorkspaceService,
 
   ECOMMERCE: EcommerceService,
   APPOINTMENTS: AppointmentsService,
@@ -83,6 +93,8 @@ const serviceComponents: Record<string, any> = {
   REPORTS: ReportsService,
   USERS: UsersService,
   SETTINGS: SettingsService,
+  TASKS: TasksService,
+  WORKSPACE: WorkspaceService,
 };
 
 interface ServiceRendererProps {

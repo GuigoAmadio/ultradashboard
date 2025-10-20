@@ -162,7 +162,7 @@ export async function getFinanceSummary(
     console.log(
       `🔍 [finance.ts] Buscando resumo financeiro do cliente: ${clientId}`
     );
-    return await serverGet<FinanceSummary>(`/finances/summary`, clientId);
+    return await serverGet<FinanceSummary>(`/finances/transactions/summary`, clientId);
   } catch (error) {
     console.error("Erro ao buscar resumo financeiro:", error);
     return {

@@ -1,92 +1,51 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { DataTable } from "@/components/core/DataTable";
-import { DynamicModal } from "@/components/core/DynamicModal";
+import {
+  DataTable,
+  DynamicModal,
+  useProducts,
+  useOrders,
+  useCRUDModal,
+} from "moneymaker-ui";
 import { createProductsTableConfig, ordersTableConfig } from "@/config/tables";
 import { productModalConfig } from "@/config/forms";
-import { 
-  getProductsByClient, 
-  Product, 
-  createProduct, 
-  updateProduct, 
-  deleteProduct,
-  CreateProductInput,
-  UpdateProductInput
-} from "@/actions/products";
-import { getOrdersByClient, Order } from "@/actions/orders";
-import { useCRUDModal } from "@/hooks/useCRUDModal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Package, ShoppingCart } from "lucide-react";
+import type {
+  Product,
+  CreateProductData,
+  UpdateProductData,
+} from "moneymaker-sdk";
 
 interface EcommerceServiceProps {
   clientId: string;
 }
 
 export default function EcommerceService({ clientId }: EcommerceServiceProps) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
-  const [loadingOrders, setLoadingOrders] = useState(true);
-  const [errorProducts, setErrorProducts] = useState<string | null>(null);
-  const [errorOrders, setErrorOrders] = useState<string | null>(null);
+  // Usar hooks do SDK integrados
+  const {
+    products,
+    loading: loadingProducts,
+    error: errorProducts,
+    create: createProduct,
+    update: updateProduct,
+    delete: deleteProduct,
+    refetch: refetchProducts,
+  } = useProducts();
 
-  // Carregar produtos
-  const loadProducts = async () => {
-    try {
-      setLoadingProducts(true);
-      setErrorProducts(null);
-      const response = await getProductsByClient(clientId);
-
-      if (response.success && response.data) {
-        setProducts(response.data);
-      } else {
-        setErrorProducts(response.error || "Erro ao carregar produtos");
-        setProducts([]);
-      }
-    } catch (error) {
-      console.error("Erro ao carregar produtos:", error);
-      setErrorProducts("Erro ao carregar produtos");
-      setProducts([]);
-    } finally {
-      setLoadingProducts(false);
-    }
-  };
-
-  // Carregar pedidos
-  const loadOrders = async () => {
-    try {
-      setLoadingOrders(true);
-      setErrorOrders(null);
-      const response = await getOrdersByClient(clientId);
-
-      if (response.success && response.data) {
-        setOrders(response.data);
-      } else {
-        setErrorOrders(response.error || "Erro ao carregar pedidos");
-        setOrders([]);
-      }
-    } catch (error) {
-      console.error("Erro ao carregar pedidos:", error);
-      setErrorOrders("Erro ao carregar pedidos");
-      setOrders([]);
-    } finally {
-      setLoadingOrders(false);
-    }
-  };
-
-  useEffect(() => {
-    loadProducts();
-    loadOrders();
-  }, [clientId]);
+  const { orders, loading: loadingOrders, error: errorOrders } = useOrders();
 
   // CRUD Modal para produtos
-  const productModal = useCRUDModal<Product, CreateProductInput, UpdateProductInput>(
+  const productModal = useCRUDModal<
+    Product,
+    CreateProductData,
+    UpdateProductData
+  >(
     {
       create: createProduct,
       update: updateProduct,
       delete: deleteProduct,
-      onRefresh: loadProducts,
+      onRefresh: refetchProducts,
     },
     clientId,
     "produto"
@@ -102,45 +61,45 @@ export default function EcommerceService({ clientId }: EcommerceServiceProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">E-commerce</h1>
-          <p className="text-gray-600 mt-1">Gerencie seus produtos e pedidos</p>
+          <h1 className="text-3xl font-bold tracking-tight">E-commerce</h1>
+          <p className="text-muted-foreground">
+            Gerencie produtos e pedidos do seu negócio
+          </p>
         </div>
       </div>
 
-      <Tabs defaultValue="products" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="products">
-            <Package className="w-4 h-4 mr-2" />
+      <Tabs defaultValue="products" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="products" className="flex items-center gap-2">
+            <Package className="w-4 h-4" />
             Produtos
           </TabsTrigger>
-          <TabsTrigger value="orders">
-            <ShoppingCart className="w-4 h-4 mr-2" />
+          <TabsTrigger value="orders" className="flex items-center gap-2">
+            <ShoppingCart className="w-4 h-4" />
             Pedidos
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="products" className="mt-6">
+        {/* Tab Produtos */}
+        <TabsContent value="products">
           <DataTable
-            config={productsTableConfigWithHandlers}
             data={products}
+            config={productsTableConfigWithHandlers}
             loading={loadingProducts}
-            error={errorProducts}
-            onRefresh={loadProducts}
-            createButton={{
-              label: "Novo Produto",
-              onClick: productModal.openCreateModal,
-              icon: <Plus className="w-4 h-4 mr-2" />,
-            }}
+            error={errorProducts?.message}
+            onAdd={productModal.openCreateModal}
+            addButtonLabel="Novo Produto"
+            addButtonIcon={<Plus className="w-4 h-4" />}
           />
         </TabsContent>
 
-        <TabsContent value="orders" className="mt-6">
+        {/* Tab Pedidos */}
+        <TabsContent value="orders">
           <DataTable
-            config={ordersTableConfig}
             data={orders}
+            config={ordersTableConfig}
             loading={loadingOrders}
-            error={errorOrders}
-            onRefresh={loadOrders}
+            error={errorOrders?.message}
           />
         </TabsContent>
       </Tabs>
@@ -152,7 +111,11 @@ export default function EcommerceService({ clientId }: EcommerceServiceProps) {
         config={productModalConfig}
         mode={productModal.mode}
         initialValues={productModal.selectedItem || undefined}
-        onSubmit={productModal.mode === "create" ? productModal.handleCreate : productModal.handleUpdate}
+        onSubmit={
+          productModal.mode === "create"
+            ? productModal.handleCreate
+            : productModal.handleUpdate
+        }
         loading={productModal.loading}
       />
     </div>

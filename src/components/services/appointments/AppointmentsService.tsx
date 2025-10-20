@@ -1,21 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { DataTable } from "@/components/core/DataTable";
-import { DynamicModal } from "@/components/core/DynamicModal";
+import {
+  DataTable,
+  DynamicModal,
+  useAppointments,
+  useCRUDModal,
+} from "moneymaker-ui";
 import { appointmentsTableConfig } from "@/config/tables";
 import { appointmentModalConfig } from "@/config/forms";
-import {
-  getAppointmentsByClient,
+import { Plus, Calendar } from "lucide-react";
+import type {
   Appointment,
-  createAppointment,
-  updateAppointment,
-  deleteAppointment,
-  CreateAppointmentInput,
-  UpdateAppointmentInput
-} from "@/actions/appointments";
-import { useCRUDModal } from "@/hooks/useCRUDModal";
-import { Plus } from "lucide-react";
+  CreateAppointmentData,
+  UpdateAppointmentData,
+} from "moneymaker-sdk";
 
 interface AppointmentsServiceProps {
   clientId: string;
@@ -24,42 +22,28 @@ interface AppointmentsServiceProps {
 export default function AppointmentsService({
   clientId,
 }: AppointmentsServiceProps) {
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Hook SDK para agendamentos
+  const {
+    appointments,
+    loading,
+    error,
+    create: createAppointment,
+    update: updateAppointment,
+    delete: deleteAppointment,
+    refetch,
+  } = useAppointments();
 
-  const loadAppointments = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await getAppointmentsByClient(clientId);
-
-      if (response.success && response.data) {
-        setAppointments(response.data);
-      } else {
-        setError(response.error || "Erro ao carregar agendamentos");
-        setAppointments([]);
-      }
-    } catch (err) {
-      console.error("Erro ao carregar agendamentos:", err);
-      setError("Erro ao carregar agendamentos");
-      setAppointments([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadAppointments();
-  }, [clientId]);
-
-  // CRUD Modal para agendamentos
-  const appointmentModal = useCRUDModal<Appointment, CreateAppointmentInput, UpdateAppointmentInput>(
+  // CRUD Modal
+  const appointmentModal = useCRUDModal<
+    Appointment,
+    CreateAppointmentData,
+    UpdateAppointmentData
+  >(
     {
       create: createAppointment,
       update: updateAppointment,
       delete: deleteAppointment,
-      onRefresh: loadAppointments,
+      onRefresh: refetch,
     },
     clientId,
     "agendamento"
@@ -67,24 +51,28 @@ export default function AppointmentsService({
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Agendamentos</h1>
-          <p className="text-gray-600 mt-1">Gerencie consultas e reuniões</p>
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            <Calendar className="w-8 h-8" />
+            Agendamentos
+          </h1>
+          <p className="text-muted-foreground">
+            Gerencie seus compromissos e consultas
+          </p>
         </div>
       </div>
 
+      {/* Tabela de Agendamentos */}
       <DataTable
-        config={appointmentsTableConfig}
         data={appointments}
+        config={appointmentsTableConfig}
         loading={loading}
-        error={error}
-        onRefresh={loadAppointments}
-        createButton={{
-          label: "Novo Agendamento",
-          onClick: appointmentModal.openCreateModal,
-          icon: <Plus className="w-4 h-4 mr-2" />,
-        }}
+        error={error?.message}
+        onAdd={appointmentModal.openCreateModal}
+        addButtonLabel="Novo Agendamento"
+        addButtonIcon={<Plus className="w-4 h-4" />}
       />
 
       {/* Modal de Agendamento */}
@@ -94,7 +82,11 @@ export default function AppointmentsService({
         config={appointmentModalConfig}
         mode={appointmentModal.mode}
         initialValues={appointmentModal.selectedItem || undefined}
-        onSubmit={appointmentModal.mode === "create" ? appointmentModal.handleCreate : appointmentModal.handleUpdate}
+        onSubmit={
+          appointmentModal.mode === "create"
+            ? appointmentModal.handleCreate
+            : appointmentModal.handleUpdate
+        }
         loading={appointmentModal.loading}
       />
     </div>
